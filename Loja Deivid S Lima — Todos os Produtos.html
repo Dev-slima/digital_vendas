@@ -1471,6 +1471,28 @@
         flex: none;
       }
 
+      .reels-btn .icon-sound {
+        display: none;
+      }
+
+      .reels-btn[data-sound="on"] {
+        background: rgba(244, 186, 11, 0.94);
+        border-color: var(--yellow);
+        color: var(--yellow-ink);
+      }
+
+      .reels-btn[data-sound="on"]:hover {
+        background: var(--yellow);
+      }
+
+      .reels-btn[data-sound="on"] .icon-muted {
+        display: none;
+      }
+
+      .reels-btn[data-sound="on"] .icon-sound {
+        display: block;
+      }
+
       /* Showcase Content Column (Right/Bottom) */
       .palco-info {
         padding: clamp(1.25rem, 1rem + 1.5vw, 2.15rem);
@@ -2730,13 +2752,19 @@
                           class="reels-btn"
                           type="button"
                           data-audio-toggle="pack-preview-video"
-                          aria-pressed="false"
+                          data-sound="off"
+                          aria-label="Ativar áudio do vídeo"
                         >
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <svg class="icon-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M11 5 6 9H2v6h4l5 4V5z" />
                             <path d="m22 9-6 6M16 9l6 6" />
                           </svg>
-                          <span>Áudio</span>
+                          <svg class="icon-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M11 5 6 9H2v6h4l5 4V5z" />
+                            <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                            <path d="M19 5a9.5 9.5 0 0 1 0 14" />
+                          </svg>
+                          <span>Mudo</span>
                         </button>
                         <button
                           class="reels-btn"
@@ -2861,13 +2889,19 @@
                         class="reels-btn"
                         type="button"
                         data-audio-toggle="kit-preview-video"
-                        aria-pressed="false"
+                        data-sound="off"
+                        aria-label="Ativar áudio do vídeo"
                       >
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <svg class="icon-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                           <path d="M11 5 6 9H2v6h4l5 4V5z" />
                           <path d="m22 9-6 6M16 9l6 6" />
                         </svg>
-                        <span>Áudio</span>
+                        <svg class="icon-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M11 5 6 9H2v6h4l5 4V5z" />
+                          <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+                          <path d="M19 5a9.5 9.5 0 0 1 0 14" />
+                        </svg>
+                        <span>Mudo</span>
                       </button>
                       <button
                         class="reels-btn"
@@ -3475,16 +3509,20 @@
         var previewVideos = Array.prototype.slice.call(document.querySelectorAll('video[id$="-preview-video"]'));
         var unavailableVideos = new Set();
 
+        function syncAudioButton(btn, soundOn) {
+          if (!btn) return;
+          btn.setAttribute('data-sound', soundOn ? 'on' : 'off');
+          btn.setAttribute('aria-label', soundOn ? 'Silenciar vídeo' : 'Ativar áudio do vídeo');
+          var sp = btn.querySelector('span');
+          if (sp) sp.textContent = soundOn ? 'Áudio' : 'Mudo';
+        }
+
         function muteAllPreviewVideos(exceptVideo) {
           previewVideos.forEach(function (v) {
             if (v === exceptVideo) return;
             v.muted = true;
             var btn = document.querySelector('[data-audio-toggle="' + v.id + '"]');
-            if (btn) {
-              btn.setAttribute('aria-pressed', 'false');
-              var sp = btn.querySelector('span');
-              if (sp) sp.textContent = 'Áudio';
-            }
+            syncAudioButton(btn, false);
           });
         }
 
@@ -3536,9 +3574,7 @@
             var enablingSound = targetVid.muted;
             if (enablingSound) muteAllPreviewVideos(targetVid);
             targetVid.muted = !enablingSound;
-            audioBtn.setAttribute('aria-pressed', enablingSound ? 'true' : 'false');
-            var labelSpan = audioBtn.querySelector('span');
-            if (labelSpan) labelSpan.textContent = enablingSound ? 'Mudo' : 'Áudio';
+            syncAudioButton(audioBtn, enablingSound);
             if (enablingSound) targetVid.play().catch(function () {});
             return;
           }
